@@ -5,7 +5,7 @@ Zunächst muss das Projekt-Repository geklont und anschließend in Visual Studio
 
 ```bash
 git clone https://code.fbi.h-da.de/eingebettete-systeme/arduino-due/ss2026.git
-code SS2026
+code ss2026
 ```
 
 [Link zur Anleitung für VSCode](https://code.visualstudio.com/docs/getstarted/getting-started)
