@@ -1,0 +1,156 @@
+[
+  {
+    "arguments": [
+      "/usr/bin/arm-none-eabi-gcc",
+      "-g",
+      "-O0",
+      "-ffunction-sections",
+      "-fdata-sections",
+      "-ffreestanding",
+      "-flto",
+      "-Wall",
+      "-mcpu=cortex-m3",
+      "-I",
+      "include",
+      "-c",
+      "-o",
+      "build/start.o",
+      "src/start.c"
+    ],
+    "directory": "~/labor/SS2026",
+    "file": "~/labor/SS2026/src/start.c",
+    "output": "~/labor/SS2026/build/start.o"
+  },
+  {
+    "arguments": [
+      "/usr/bin/arm-none-eabi-gcc",
+      "-g",
+      "-O0",
+      "-ffunction-sections",
+      "-fdata-sections",
+      "-ffreestanding",
+      "-flto",
+      "-Wall",
+      "-mcpu=cortex-m3",
+      "-I",
+      "include",
+      "-c",
+      "-o",
+      "build/exception.o",
+      "src/exception.c"
+    ],
+    "directory": "~/labor/SS2026",
+    "file": "~/labor/SS2026/src/exception.c",
+    "output": "~/labor/SS2026/build/exception.o"
+  },
+  {
+    "arguments": [
+      "/usr/bin/arm-none-eabi-gcc",
+      "-g",
+      "-O0",
+      "-ffunction-sections",
+      "-fdata-sections",
+      "-ffreestanding",
+      "-flto",
+      "-Wall",
+      "-mcpu=cortex-m3",
+      "-I",
+      "include",
+      "-c",
+      "-o",
+      "build/memory.o",
+      "src/memory.c"
+    ],
+    "directory": "~/labor/SS2026",
+    "file": "~/labor/SS2026/src/memory.c",
+    "output": "~/labor/SS2026/build/memory.o"
+  },
+  {
+    "arguments": [
+      "/usr/bin/arm-none-eabi-gcc",
+      "-g",
+      "-O0",
+      "-ffunction-sections",
+      "-fdata-sections",
+      "-ffreestanding",
+      "-flto",
+      "-Wall",
+      "-mcpu=cortex-m3",
+      "-I",
+      "include",
+      "-c",
+      "-o",
+      "build/snprintf.o",
+      "src/snprintf.c"
+    ],
+    "directory": "~/labor/SS2026",
+    "file": "~/labor/SS2026/src/snprintf.c",
+    "output": "~/labor/SS2026/build/snprintf.o"
+  },
+  {
+    "arguments": [
+      "/usr/bin/arm-none-eabi-gcc",
+      "-g",
+      "-O0",
+      "-ffunction-sections",
+      "-fdata-sections",
+      "-ffreestanding",
+      "-flto",
+      "-Wall",
+      "-mcpu=cortex-m3",
+      "-I",
+      "include",
+      "-c",
+      "-o",
+      "build/main.o",
+      "src/main.c"
+    ],
+    "directory": "~/labor/SS2026",
+    "file": "~/labor/SS2026/src/main.c",
+    "output": "~/labor/SS2026/build/main.o"
+  },
+  {
+    "arguments": [
+      "/usr/bin/arm-none-eabi-gcc",
+      "-g",
+      "-O0",
+      "-ffunction-sections",
+      "-fdata-sections",
+      "-ffreestanding",
+      "-flto",
+      "-Wall",
+      "-mcpu=cortex-m3",
+      "-I",
+      "include",
+      "-c",
+      "-o",
+      "build/serial.o",
+      "src/serial.c"
+    ],
+    "directory": "~/labor/SS2026",
+    "file": "~/labor/SS2026/src/serial.c",
+    "output": "~/labor/SS2026/build/serial.o"
+  },
+  {
+    "arguments": [
+      "/usr/bin/arm-none-eabi-gcc",
+      "-g",
+      "-O0",
+      "-ffunction-sections",
+      "-fdata-sections",
+      "-ffreestanding",
+      "-flto",
+      "-Wall",
+      "-mcpu=cortex-m3",
+      "-I",
+      "include",
+      "-c",
+      "-o",
+      "build/state.o",
+      "src/state.c"
+    ],
+    "directory": "~/labor/SS2026",
+    "file": "~/labor/SS2026/src/state.c",
+    "output": "~/labor/SS2026/build/state.o"
+  }
+]
