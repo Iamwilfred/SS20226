@@ -4,8 +4,8 @@
 Zunächst muss das Projekt-Repository geklont und anschließend in Visual Studio Code geöffnet werden:
 
 ```bash
-git clone https://code.fbi.h-da.de/eingebettete-systeme/arduino-due/ws2025.git
-code ws2025
+git clone https://code.fbi.h-da.de/eingebettete-systeme/arduino-due/ss2026.git
+code SS2026
 ```
 
 [Link zur Anleitung für VSCode](https://code.visualstudio.com/docs/getstarted/getting-started)
