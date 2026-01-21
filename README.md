@@ -1,4 +1,4 @@
-## WS2025
+## SS2026
 
 ## Getting Started
 Zunächst muss das Projekt-Repository geklont und anschließend in Visual Studio Code geöffnet werden:
