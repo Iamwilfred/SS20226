@@ -55,7 +55,7 @@ static void led_blinking(void)
 // initial config for using LED
 void led_init(void)
 {
-    // TODO
+    // TODO  test something 
 }
 
 // loop for LED control - blinking when EDA code is running
