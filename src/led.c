@@ -15,24 +15,36 @@
 
 #include <led.h>
 
-#include <stdbool.h>
-#include <state.h>
 #include <sam.h>
+#include <state.h>
+#include <stdbool.h>
 
 // BUILTIN-LED on Arduino Due Board on PIO Port B Bit 27
 #define DUE_LED_BUILTIN 0x08000000
 
+#define t1 (1 << 0)
+#define t2 (1 << 1)
+#define t3 (1 << 2)
+#define t  (t1 | t2 | t3)
 // return state of LED
 static bool led_get(void)
 {
     // TODO
-    return false;
+    return (PIOB_ODSR & DUE_LED_BUILTIN) != 0;  //PIOB_ODSR aktuell zustand von Port b 
 }
 
 // turn on/off LED
 static void led_set(bool led_on)
 {
     // TODO
+    if (led_on == true)
+    {
+        PIOB_SODR = DUE_LED_BUILTIN;
+    }
+    else
+    {
+        PIOB_CODR = DUE_LED_BUILTIN;
+    }
 }
 
 // toogle LED
@@ -55,12 +67,36 @@ static void led_blinking(void)
 // initial config for using LED
 void led_init(void)
 {
-    // TODO  test something 
+    // TODO  test something
+    PMC_PCER0 = (1 << 12); // PIOB aktivieren
+    PIOB_PER = DUE_LED_BUILTIN;
+    PIOB_OER = DUE_LED_BUILTIN;
+    PIOB_SODR = DUE_LED_BUILTIN;
+
+    // exercice 2
+    PMC_PCER0 = (1 << 14); // clock für PIOD einschalten , Peripheral Clock Enable Register 0
+    PIOD_PER = t;     // damit PIOD die t kontrolliert
+    PIOD_ODR = t;     //  Input modus aktivieren 
 }
 
 // loop for LED control - blinking when EDA code is running
 void led_loop(void)
 {
+
+    uint32_t temp = PIOD_PDSR;
+
+    if ( temp & t1) == 0)
+    {
+        state.led = LED_STATE_ON;
+    }
+    else if ( temp & t2) == 0)
+    {
+        state.led = LED_STATE_OFF;
+    }
+    else if ( temp & t3) == 0)
+    {
+        state.led = LED_STATE_BLINKING;
+    }
     switch (state.led)
     {
     case LED_STATE_OFF:
@@ -77,3 +113,4 @@ void led_loop(void)
     }
     value.led = led_get();
 }
+   

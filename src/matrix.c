@@ -20,61 +20,273 @@
 #include <state.h>
 #include <stdbool.h>
 
-static unsigned char buffer[] = {[0 ... 16] = 0};
+static unsigned char buffer[] = {[0 ... 16] = 0};  
+static volatile bool tx_done = true;
+static volatile bool tx_stop_sent = false;
 
+#define MATRIX_ROWS 8
+#define MATRIX_COLS 8
+
+// Testzahl für spätere Distanz
+#define MATRIX_TEST_DISTANCE 10
 static bool matrix_ready()
 {
-    // TODO
+    //TWI1_SR_TXRDY;  // nachfrage ob der Sender sendebereit ist
+    //TWI1_SR_TXCOMP; // überprüfen ob vorherige Übertragung beendet ist
+    unsigned int status = TWI1_SR;
+    if ((status & TWI1_SR_TXRDY) && (status & TWI1_SR_TXCOMP)) {    
+        return true;
+    }
+    
     return false;
 }
 
 static bool matrix_write(const unsigned char *buf, unsigned int n)
 {
-    // TODO
+    if (n == 0) {
+        return true;
+    }
+
+//      
+    for (unsigned int i = 0; i < 100; i++) {
+      if (matrix_ready()) {
+          break;
+      }
+
+      if (i == 99) {
+          return false;
+      }
+   }
+
+    // Sende Bytes nacheinander
+    for (unsigned int i = 0; i < n; i++) {
+        
+
+        // Warte bis THR (transmit holding register) leer (TXRDY gesetzt)
+        do {
+            // Fehlerbehandlung: NACK oder Arbitrationsverlust?
+            if (TWI1_SR & (TWI1_SR_NACK | TWI1_SR_ARBLST)) {
+                TWI1_CR = TWI1_CR_STOP;
+                return false;
+            }
+        } while (!(TWI1_SR & TWI1_SR_TXRDY));
+
+        // Byte schreiben (triggert automatisch START + Adresse beim 1. Byte)
+        TWI1_THR = TWI1_THR_TXDATA(buf[i]);
+    }
+
+    // Nach letztem Byte: STOP-Bedingung
+    TWI1_CR = TWI1_CR_STOP;
+
+    // Warte auf Übertragungsabschluss (TXCOMP)
+    do {
+        if (TWI1_SR & (TWI1_SR_NACK | TWI1_SR_ARBLST)) {
+            return false;
+        }
+    } while (!(TWI1_SR & TWI1_SR_TXCOMP));
 
     return true;
 }
 
-static bool matrix_distance(int dist)
+static bool matrix_write_dma(const unsigned char *buf, unsigned int n)
 {
-    if (!matrix_ready())
-        return false;
-
-    /*
-     * Beispiel
-     * Nur jeder zweiter Eintrag wird auf der Matrix angezeigt.
-     * Der Kontroller ist für zwei Matrizen ausgelegt.
-     */
-    for (unsigned int i = 0; i < 8; i++)
-    {
-        buffer[1 + i * 2] |= 1 << i;
+    if (n == 0) {   
+        return true;
     }
 
-    // TODO
+    if (!matrix_ready()){   
+        return false;
+    }
+    
+   
+    TWI1_TPR = (unsigned int)buf;  //addresse vom buffer, also den daten die gesendet werdne sollen
+    TWI1_TCR = n;   // größe vom buffer, also wie viel gesendet werden soll
 
-    matrix_write(buffer, sizeof(buffer));
+    TWI1_CR = TWI1_CR_STOP;  // sendet stop sobald übertragung fertig ist
+
+
+    return true;    
+}
+
+
+
+static bool matrix_distance(int dist_in_mm)
+{
+    if (!matrix_ready())    
+        return false;
+
+    int dist = dist_in_mm /10; // umrechnung in cm  OU BIEN DIVISER PAR 100
+
+
+    if (dist > 64){ // wenn zu groß
+
+        buffer[0] = 0x83; // blinking sequenz vom matrix.pdf seite 23
+        matrix_write(buffer, 1); // write damit garantiert gesendet 
+        matrix_clear_buffer();
+
+        for (unsigned int i = 0; i < 8; i++) // X zeichnen 
+         {
+           buffer[1 + i * 2] |= 1 << i;
+           buffer[1 + i * 2] |= 0x80 >> i;
+        } 
+
+        matrix_write_dma(buffer, sizeof(buffer));
+        return true;
+    }
+
+    if (dist < 0){ // wenn außerhalb vom Wertebereich 
+
+        buffer[0] = 0x83; // blinking sequenz vom matrix.pdf seite 23 avec cli
+        matrix_write(buffer, 1); // write damit garantiert gesendet 
+        matrix_clear_buffer();
+
+        dist = -dist;
+
+        for (unsigned int index = 0; index < dist; index++)
+        {
+        unsigned int x = index % MATRIX_COLS;
+        unsigned int y = index / MATRIX_COLS;
+        add_to_buffer(x, y); 
+    }
+
+
+    matrix_write_dma(buffer, sizeof(buffer));
+        return true;
+    }
+
+    matrix_clear_buffer();
+
+    buffer[0] = 0x81; // blinking sequenz vom matrix.pdf seite 23 sans cli
+        matrix_write(buffer, 1); // write damit garantiert gesendet 
+        matrix_clear_buffer();
+
+    for (unsigned int index = 0; index < dist; index++)
+    {
+        unsigned int x = index % MATRIX_COLS;
+        unsigned int y = index / MATRIX_COLS;
+        add_to_buffer(x, y); 
+    }
+
+
+    matrix_write(buffer, sizeof(buffer));  // or mit dma
     return true;
 }
 
 void matrix_init(void)
 {
-    // TODO
+    // 1. PMC-Takt für TWI1 einschalten (ID = 23)
+    PMC_PCER0 = 1 << TWI1_ID;
 
-    
+    // 2. Pins PB12/PB13 von PIO auf TWI1-Funktion umschalten
+    PIOB_PDR = (1 << 12 | 1 << 13);           // Pin Disable (von PIO weg)
+    PIOB_ABSR &= ~((1 << 12 | 1 << 13));      // Peripheral A wählen (I²C)
+
+    // 3. TWI1 Software-Reset
+    TWI1_CR = TWI1_CR_SWRST;
+
+    // 4. Slave deaktivieren, Master aktivieren
+    TWI1_CR = TWI1_CR_SVDIS | TWI1_CR_MSEN;
+
+    // 5. Master Mode Register: Slave-Adresse 0x70, keine interne Adresse
+    TWI1_MMR = TWI1_MMR_DADR(0x70) | TWI1_MMR_IADRSZ_NONE;
+
+    // 6. Clock Waveform Generator: 100 kHz (MCK=84MHz, CKDIV=1, CHDIV=CLDIV=208)
+    TWI1_CWGR = TWI1_CWGR_CKDIV(1) | TWI1_CWGR_CHDIV(208) | TWI1_CWGR_CLDIV(208);
+
+    // 6.1 für DMA
+
+    // DMA/PDC Vorbereiten
+    // PDC: helfer für DMA
+    // DMA/PDC für RX und TX deaktivieren, damit wir die Register sicher beschreiben können
+    TWI1_PTCR = TWI1_PTCR_RXTDIS | TWI1_PTCR_TXTDIS;   
+
+    // adresse und größe einmal auf 0 setzten
+    TWI1_TPR = 0;  
+    TWI1_TCR = 0;   
+
+    // Enable PDC transmit
+    TWI1_PTCR = TWI1_PTCR_TXTEN;
+
+
+    // 7. HT16K33A Initialisierungssequenz senden
     unsigned char init_sequence[] = {
-        0x21, // internal system clock enable
-        0xA0, // row output pin set
-        0xE0, // dimming set
-        0x81, // blinking set
+        0x21, // System Clock Enable
+        0xA0, // Row Output Pin Set
+        0xEF, // Dimming Set
+        0x81, // Blinking Set
     };
 
     for (unsigned int i = 0; i < sizeof(init_sequence); i++)
         while (!matrix_write(init_sequence + i, 1));
 
+    // 8. Buffer mit Nullen initialisieren und senden
     while (!matrix_write(buffer, sizeof(buffer)));
 }
 
 void matrix_loop(void)
 {
-    matrix_distance(value.sonic.distance - value.goal);
+
+    
+    // matrix_display_number(MATRIX_LAB_NUMBER);
+      //  matrix_distance(MATRIX_TEST_DISTANCE);
+
+     if(!state.sonic){ // SONIC_STATE_OFF
+
+        buffer[0] = 0x81;
+        matrix_write(buffer, 1);
+
+        matrix_clear_buffer();
+
+        for(unsigned int i=0; i<sizeof(buffer); i++){
+            buffer[i] = 0x00;
+        }
+        //anzeige der Zahl 1
+        unsigned char buf[] = {0x00, 0x20,
+                               0x00, 0x60, 
+                               0x00, 0x20, 
+                               0x00, 0x20, 
+                               0x00, 0x20, 
+                               0x00, 0x20, 
+                               0x00, 0x20, 
+                               0x00, 0x70};
+
+                               
+        for(int i = 0; i<sizeof(buf); i++){
+            buffer[i] = buf[i];
+        }
+
+        matrix_write(buffer, sizeof(buffer));
+
+    // 0x00, 0x30,
+    // 0x00, 0x30,
+    // 0x00, 0x30,
+    // 0x00, 0x30,
+    // 0x00, 0xF0,
+    // 0x00, 0x10,
+    // 0x00, 0x10,
+    // 0x00, 0x10
+    //zahl 3
+
+
+    }
+    else {
+      //matrix_distance(value.sonic.distance);
+       matrix_distance(value.sonic.distance - value.goal);
+      //matrix_distance((MATRIX_TEST_DISTANCE  * 100));
+    }
+}
+
+static void matrix_clear_buffer(void)
+{
+    for (unsigned int i = 0; i < sizeof(buffer); i++)
+        buffer[i] = 0;
+}
+
+static void add_to_buffer(unsigned int x, unsigned int y)
+{
+    if (x >= MATRIX_COLS || y >= MATRIX_ROWS) // led an spalte x zeile y anschalten 
+        return;
+
+    buffer[1 + y * 2] |= 1 << x;   
+
 }
