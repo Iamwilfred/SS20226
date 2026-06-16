@@ -26,9 +26,26 @@ static volatile bool tx_stop_sent = false;
 
 #define MATRIX_ROWS 8
 #define MATRIX_COLS 8
+#define TWI_TIMEOUT_LIMIT  50000
 
 // Testzahl für spätere Distanz
 #define MATRIX_TEST_DISTANCE 10
+
+
+static void matrix_clear_buffer(void)
+{
+    for (unsigned int i = 0; i < sizeof(buffer); i++)
+        buffer[i] = 0;
+}
+
+static void add_to_buffer(unsigned int x, unsigned int y)
+{
+    if (x >= MATRIX_COLS || y >= MATRIX_ROWS) // led an spalte x zeile y anschalten 
+        return;
+
+    buffer[1 + y * 2] |= 1 << x;   
+
+}
 static bool matrix_ready()
 {
     //TWI1_SR_TXRDY;  // nachfrage ob der Sender sendebereit ist
@@ -40,73 +57,158 @@ static bool matrix_ready()
     
     return false;
 }
-
 static bool matrix_write(const unsigned char *buf, unsigned int n)
 {
     if (n == 0) {
         return true;
     }
 
-//      
-    for (unsigned int i = 0; i < 100; i++) {
-      if (matrix_ready()) {
-          break;
-      }
+    unsigned int timeout;
 
-      if (i == 99) {
-          return false;
-      }
-   }
+    // 1. Attendre que le périphérique soit totalement libre (TXCOMP) et prêt (TXRDY)
+    timeout = 0;
+    while (!matrix_ready()) {
+        timeout++;
+        if (timeout > TWI_TIMEOUT_LIMIT) {
+            return false;
+        }
+    }
 
-    // Sende Bytes nacheinander
+    // 2. Envoi des octets nacheinander
     for (unsigned int i = 0; i < n; i++) {
         
-
-        // Warte bis THR (transmit holding register) leer (TXRDY gesetzt)
-        do {
-            // Fehlerbehandlung: NACK oder Arbitrationsverlust?
+        // Attendre que le registre de données (THR) soit vide
+        timeout = 0;
+        while (!(TWI1_SR & TWI1_SR_TXRDY)) {
             if (TWI1_SR & (TWI1_SR_NACK | TWI1_SR_ARBLST)) {
                 TWI1_CR = TWI1_CR_STOP;
                 return false;
             }
-        } while (!(TWI1_SR & TWI1_SR_TXRDY));
+            timeout++;
+            if (timeout > TWI_TIMEOUT_LIMIT) {
+                return false;
+            }
+        }
 
-        // Byte schreiben (triggert automatisch START + Adresse beim 1. Byte)
+        // Écrire le byte. Note: Le 1er octet déclenche automatiquement le START + Adresse Esclave
         TWI1_THR = TWI1_THR_TXDATA(buf[i]);
     }
 
-    // Nach letztem Byte: STOP-Bedingung
+    // 3. Envoyer la condition de STOP
+    // Sur le SAM3X, le STOP doit être programmé *pendant* que le dernier octet est envoyé.
     TWI1_CR = TWI1_CR_STOP;
 
-    // Warte auf Übertragungsabschluss (TXCOMP)
-    do {
-        if (TWI1_SR & (TWI1_SR_NACK | TWI1_SR_ARBLST)) {
-            return false;
-        }
-    } while (!(TWI1_SR & TWI1_SR_TXCOMP));
+    // 4. Attendre la fin complète de la transmission sur le bus I2C (TXCOMP)
+  unsigned int status;
+timeout = 0;
 
+while (1) {
+    // 1. On lit le registre de statut UNE SEULE fois par tour
+    status = TWI1_SR;
+
+    // 2. On vérifie immédiatement s'il y a une erreur (NACK ou Perte d'arbitrage)
+    if (status & (TWI1_SR_NACK | TWI1_SR_ARBLST)) {
+        return false;
+    }
+
+    // 3. On vérifie si la transmission est enfin terminée
+    if (status & TWI1_SR_TXCOMP) {
+        break; // Succès ! On sort de la boucle
+    }
+
+    // 4. Gestion du timeout de sécurité
+    timeout++;
+    if (timeout > TWI_TIMEOUT_LIMIT) {
+        return false; // Erreur de temps dépassé
+    }
+}
     return true;
 }
 
-static bool matrix_write_dma(const unsigned char *buf, unsigned int n)
-{
-    if (n == 0) {   
-        return true;
-    }
+// static bool matrix_write(const unsigned char *buf, unsigned int n)
+// {
+//     if (n == 0) {
+//         return true;
+//     }
 
-    if (!matrix_ready()){   
-        return false;
-    }
+// //      
+//     for (unsigned int i = 0; i < 100; i++) {
+//       if (matrix_ready()) {
+//           break;
+//       }
+
+//       if (i == 99) {
+//           return false;
+//       }
+//    }
+
+//     // Sende Bytes nacheinander
+//     for (unsigned int i = 0; i < n; i++) {
+        
+
+//         // Warte bis THR (transmit holding register) leer (TXRDY gesetzt)
+//         do {
+//             // Fehlerbehandlung: NACK oder Arbitrationsverlust?
+//             if (TWI1_SR & (TWI1_SR_NACK | TWI1_SR_ARBLST)) {
+//                 TWI1_CR = TWI1_CR_STOP;
+//                 return false;
+//             }
+//         } while (!(TWI1_SR & TWI1_SR_TXRDY));
+
+//         // Byte schreiben (triggert automatisch START + Adresse beim 1. Byte)
+//         TWI1_THR = TWI1_THR_TXDATA(buf[i]);
+//     }
+
+//     // Nach letztem Byte: STOP-Bedingung
+//     TWI1_CR = TWI1_CR_STOP;
+
+//     // // Warte auf Übertragungsabschluss (TXCOMP)                                                //  il ya un endlose schleife ici
+//     // do {
+//     //     if (TWI1_SR & (TWI1_SR_NACK | TWI1_SR_ARBLST)) {
+//     //         return false;
+//     //     }
+//     // } while (!(TWI1_SR & TWI1_SR_TXCOMP));
+
+//     unsigned int timeout = 0;
+
+// // Warte auf Übertragungsabschluss (TXCOMP) avec protection Timeout
+// do {
+//     // 1. Gestion des erreurs matérielles directes
+//     if (TWI1_SR & (TWI1_SR_NACK | TWI1_SR_ARBLST)) {
+//         return false;
+//     }
+    
+//     // 2. Gestion du Timeout (anti-boucle infinie)
+//     timeout++;
+//     if (timeout > TWI_TIMEOUT_LIMIT) {
+//         // Optionnel : Réinitialiser le périphérique TWI si nécessaire ici
+//         return false; // On quitte la boucle pour éviter le freeze
+//     }
+    
+// } while (!(TWI1_SR & TWI1_SR_TXCOMP));
+
+//     return true;
+// }
+
+// static bool matrix_write_dma(const unsigned char *buf, unsigned int n)
+// {
+//     if (n == 0) {   
+//         return true;
+//     }
+
+//     if (!matrix_ready()){   
+//         return false;
+//     }
     
    
-    TWI1_TPR = (unsigned int)buf;  //addresse vom buffer, also den daten die gesendet werdne sollen
-    TWI1_TCR = n;   // größe vom buffer, also wie viel gesendet werden soll
+//     TWI1_TPR = (unsigned int)buf;  //addresse vom buffer, also den daten die gesendet werdne sollen
+//     TWI1_TCR = n;   // größe vom buffer, also wie viel gesendet werden soll
 
-    TWI1_CR = TWI1_CR_STOP;  // sendet stop sobald übertragung fertig ist
+//     TWI1_CR = TWI1_CR_STOP;  // sendet stop sobald übertragung fertig ist
 
 
-    return true;    
-}
+//     return true;    
+// }
 
 
 
@@ -130,7 +232,7 @@ static bool matrix_distance(int dist_in_mm)
            buffer[1 + i * 2] |= 0x80 >> i;
         } 
 
-        matrix_write_dma(buffer, sizeof(buffer));
+        matrix_write(buffer, sizeof(buffer));
         return true;
     }
 
@@ -150,7 +252,7 @@ static bool matrix_distance(int dist_in_mm)
     }
 
 
-    matrix_write_dma(buffer, sizeof(buffer));
+    matrix_write(buffer, sizeof(buffer));
         return true;
     }
 
@@ -193,19 +295,19 @@ void matrix_init(void)
     // 6. Clock Waveform Generator: 100 kHz (MCK=84MHz, CKDIV=1, CHDIV=CLDIV=208)
     TWI1_CWGR = TWI1_CWGR_CKDIV(1) | TWI1_CWGR_CHDIV(208) | TWI1_CWGR_CLDIV(208);
 
-    // 6.1 für DMA
+    // // 6.1 für DMA
 
-    // DMA/PDC Vorbereiten
-    // PDC: helfer für DMA
-    // DMA/PDC für RX und TX deaktivieren, damit wir die Register sicher beschreiben können
-    TWI1_PTCR = TWI1_PTCR_RXTDIS | TWI1_PTCR_TXTDIS;   
+    // // DMA/PDC Vorbereiten
+    // // PDC: helfer für DMA
+    // // DMA/PDC für RX und TX deaktivieren, damit wir die Register sicher beschreiben können
+    // TWI1_PTCR = TWI1_PTCR_RXTDIS | TWI1_PTCR_TXTDIS;   
 
-    // adresse und größe einmal auf 0 setzten
-    TWI1_TPR = 0;  
-    TWI1_TCR = 0;   
+    // // adresse und größe einmal auf 0 setzten
+    // TWI1_TPR = 0;  
+    // TWI1_TCR = 0;   
 
-    // Enable PDC transmit
-    TWI1_PTCR = TWI1_PTCR_TXTEN;
+    // // Enable PDC transmit
+    // TWI1_PTCR = TWI1_PTCR_TXTEN;
 
 
     // 7. HT16K33A Initialisierungssequenz senden
@@ -241,14 +343,27 @@ void matrix_loop(void)
             buffer[i] = 0x00;
         }
         //anzeige der Zahl 1
-        unsigned char buf[] = {0x00, 0x20,
-                               0x00, 0x60, 
-                               0x00, 0x20, 
-                               0x00, 0x20, 
-                               0x00, 0x20, 
-                               0x00, 0x20, 
-                               0x00, 0x20, 
-                               0x00, 0x70};
+        unsigned char buf[] = {0x00, 0x0F,    // toute la premiere ligne est eteinte  // 1er octet a ff rien ne s allume 
+                               0x00, 0xFF, 
+                               0x00,  0xFF, 
+                               0x00,  0xFF, 
+                               0x00,  0xFF, 
+                               0x00,  0xFF, 
+                               0x00,  0xFF, 
+                               0x00, 0xFF};
+
+
+
+
+
+                            //            unsigned char buf[] = {0x00, 0x20,
+                            //    0x00, 0x60, 
+                            //    0x00, 0x20, 
+                            //    0x00, 0x20, 
+                            //    0x00, 0x20, 
+                            //    0x00, 0x20, 
+                            //    0x00, 0x20, 
+                            //    0x00, 0x70};
 
                                
         for(int i = 0; i<sizeof(buf); i++){
@@ -276,17 +391,3 @@ void matrix_loop(void)
     }
 }
 
-static void matrix_clear_buffer(void)
-{
-    for (unsigned int i = 0; i < sizeof(buffer); i++)
-        buffer[i] = 0;
-}
-
-static void add_to_buffer(unsigned int x, unsigned int y)
-{
-    if (x >= MATRIX_COLS || y >= MATRIX_ROWS) // led an spalte x zeile y anschalten 
-        return;
-
-    buffer[1 + y * 2] |= 1 << x;   
-
-}

@@ -30,9 +30,6 @@
 // Sonic speed is about 343 m/s at 20 degrees Celsius
 #define SONIC_SPEED 343
 
-
-
-
 static inline void trigger_enable(void)
 {
     PIOC_PDR = PIOC_PDR_P29; // weil control entw durch gpio oder peripherique timer , twi ...donc lache pour que timer prene
@@ -133,6 +130,7 @@ static void echo_loop(void)
 {
    
    //lbrbs est ce que le registre b vient d etre charger par le timer 
+
     if (TC2_SR2 & TC2_SR2_LDRBS)  {    // on pourait aussi ajouter le sonic state off comme dans trigger loop
         unsigned long rb = TC2_RB2;
         unsigned long ra = TC2_RA2;
@@ -144,35 +142,35 @@ static void echo_loop(void)
         value.sonic.new = true;    //nouveau mesurage de distance mesurer
     }
 }
-void TC8_Handler(void){
+// void TC8_Handler(void){
 
-    // Status auslesen um register zu clearn
-    volatile unsigned int status =  TC2_SR2;  
-    volatile unsigned int loading_status =  TC2_SR2_LDRAS;
+//     // Status auslesen um register zu clearn
+//     volatile unsigned int status =  TC2_SR2;  
+//     volatile unsigned int loading_status =  TC2_SR2_LDRAS;
 
-    // wenn RA loading true, distance berechnen und wert aktualisieren
-     if (status & loading_status)  { //  if (TC2_SR2 & TC2_SR2_LDRAS) 
-        unsigned long ra = TC2_RA2;
-        double duration = (double)ra / (double)MCK2; // sekunden
+//     // wenn RA loading true, distance berechnen und wert aktualisieren
+//      if (status & loading_status)  { //  if (TC2_SR2 & TC2_SR2_LDRAS) 
+//         unsigned long ra = TC2_RA2;
+//         double duration = (double)ra / (double)MCK2; // sekunden
 
-        value.sonic.distance = (unsigned int)(duration * SONIC_SPEED * 100 * 100 / 2); // von meter in mm
-        value.sonic.new = true;
+//         value.sonic.distance = (unsigned int)(duration * SONIC_SPEED * 100 * 100 / 2); // von meter in mm
+//         value.sonic.new = true;
         
-        TC2_CCR2 = TC2_CCR2_CLKDIS; 
-        PIOD_PER = TIOA8;
+//         TC2_CCR2 = TC2_CCR2_CLKDIS; 
+//         PIOD_PER = TIOA8;
     
-    }
-}
+//     }
+// }
 
-void PIOD_Handler(void){  // demare le timer en mode interrupt 
-// PIOD_ISR; // quel pin a declencle un interupt
+// void PIOD_Handler(void){  // demare le timer en mode interrupt 
+// // PIOD_ISR; // quel pin a declencle un interupt
 
-    if (PIOD_ISR & TIOA8){
-     PIOD_PDR = TIOA8;
-     TC2_CCR2 = TC2_CCR2_CLKEN | TC2_CCR2_SWTRG; // Timer starten tc2_ccr1_swtrg?
-    }
+//     if (PIOD_ISR & TIOA8){
+//      PIOD_PDR = TIOA8;
+//      TC2_CCR2 = TC2_CCR2_CLKEN | TC2_CCR2_SWTRG; // Timer starten tc2_ccr1_swtrg?
+//     }
     
-}
+// }
 
 void sonic_loop(void)
 {

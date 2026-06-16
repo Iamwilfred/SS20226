@@ -85,15 +85,15 @@ void led_loop(void)
 
     uint32_t temp = PIOD_PDSR;
 
-    if ( temp & t1) == 0)
+    if (( temp & t1) == 0)
     {
         state.led = LED_STATE_ON;
     }
-    else if ( temp & t2) == 0)
+    else if ( (temp & t2) == 0)
     {
         state.led = LED_STATE_OFF;
     }
-    else if ( temp & t3) == 0)
+    else if ( (temp & t3) == 0)
     {
         state.led = LED_STATE_BLINKING;
     }

@@ -55,6 +55,8 @@ static inline void loop(void)
 // entry point after startup code
 __attribute__((noreturn)) int main(void)
 {
+
+    // test something
     init();
     while (1)
         loop();
