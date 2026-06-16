@@ -14,78 +14,12 @@
       "include",
       "-c",
       "-o",
-      "build/start.o",
-      "src/start.c"
+      "build/matrix.o",
+      "src/matrix.c"
     ],
-    "directory": "~/labor/SS2026",
-    "file": "~/labor/SS2026/src/start.c",
-    "output": "~/labor/SS2026/build/start.o"
-  },
-  {
-    "arguments": [
-      "/usr/bin/arm-none-eabi-gcc",
-      "-g",
-      "-O0",
-      "-ffunction-sections",
-      "-fdata-sections",
-      "-ffreestanding",
-      "-flto",
-      "-Wall",
-      "-mcpu=cortex-m3",
-      "-I",
-      "include",
-      "-c",
-      "-o",
-      "build/exception.o",
-      "src/exception.c"
-    ],
-    "directory": "~/labor/SS2026",
-    "file": "~/labor/SS2026/src/exception.c",
-    "output": "~/labor/SS2026/build/exception.o"
-  },
-  {
-    "arguments": [
-      "/usr/bin/arm-none-eabi-gcc",
-      "-g",
-      "-O0",
-      "-ffunction-sections",
-      "-fdata-sections",
-      "-ffreestanding",
-      "-flto",
-      "-Wall",
-      "-mcpu=cortex-m3",
-      "-I",
-      "include",
-      "-c",
-      "-o",
-      "build/memory.o",
-      "src/memory.c"
-    ],
-    "directory": "~/labor/SS2026",
-    "file": "~/labor/SS2026/src/memory.c",
-    "output": "~/labor/SS2026/build/memory.o"
-  },
-  {
-    "arguments": [
-      "/usr/bin/arm-none-eabi-gcc",
-      "-g",
-      "-O0",
-      "-ffunction-sections",
-      "-fdata-sections",
-      "-ffreestanding",
-      "-flto",
-      "-Wall",
-      "-mcpu=cortex-m3",
-      "-I",
-      "include",
-      "-c",
-      "-o",
-      "build/snprintf.o",
-      "src/snprintf.c"
-    ],
-    "directory": "~/labor/SS2026",
-    "file": "~/labor/SS2026/src/snprintf.c",
-    "output": "~/labor/SS2026/build/snprintf.o"
+    "directory": "/home/stwifeyem/Dokumente/SS20226",
+    "file": "/home/stwifeyem/Dokumente/SS20226/src/matrix.c",
+    "output": "/home/stwifeyem/Dokumente/SS20226/build/matrix.o"
   },
   {
     "arguments": [
@@ -105,9 +39,185 @@
       "build/main.o",
       "src/main.c"
     ],
-    "directory": "~/labor/SS2026",
-    "file": "~/labor/SS2026/src/main.c",
-    "output": "~/labor/SS2026/build/main.o"
+    "directory": "/home/stwifeyem/Dokumente/SS20226",
+    "file": "/home/stwifeyem/Dokumente/SS20226/src/main.c",
+    "output": "/home/stwifeyem/Dokumente/SS20226/build/main.o"
+  },
+  {
+    "arguments": [
+      "/usr/bin/arm-none-eabi-gcc",
+      "-g",
+      "-O0",
+      "-ffunction-sections",
+      "-fdata-sections",
+      "-ffreestanding",
+      "-flto",
+      "-Wall",
+      "-mcpu=cortex-m3",
+      "-I",
+      "include",
+      "-c",
+      "-o",
+      "build/sonic.o",
+      "src/sonic.c"
+    ],
+    "directory": "/home/stwifeyem/Dokumente/SS20226",
+    "file": "/home/stwifeyem/Dokumente/SS20226/src/sonic.c",
+    "output": "/home/stwifeyem/Dokumente/SS20226/build/sonic.o"
+  },
+  {
+    "arguments": [
+      "/usr/bin/arm-none-eabi-gcc",
+      "-g",
+      "-O0",
+      "-ffunction-sections",
+      "-fdata-sections",
+      "-ffreestanding",
+      "-flto",
+      "-Wall",
+      "-mcpu=cortex-m3",
+      "-I",
+      "include",
+      "-c",
+      "-o",
+      "build/led.o",
+      "src/led.c"
+    ],
+    "directory": "/home/stwifeyem/Dokumente/SS20226",
+    "file": "/home/stwifeyem/Dokumente/SS20226/src/led.c",
+    "output": "/home/stwifeyem/Dokumente/SS20226/build/led.o"
+  },
+  {
+    "arguments": [
+      "/usr/bin/arm-none-eabi-gcc",
+      "-g",
+      "-O0",
+      "-ffunction-sections",
+      "-fdata-sections",
+      "-ffreestanding",
+      "-flto",
+      "-Wall",
+      "-mcpu=cortex-m3",
+      "-I",
+      "include",
+      "-c",
+      "-o",
+      "build/motion.o",
+      "src/motion.c"
+    ],
+    "directory": "/home/stwifeyem/Dokumente/SS20226",
+    "file": "/home/stwifeyem/Dokumente/SS20226/src/motion.c",
+    "output": "/home/stwifeyem/Dokumente/SS20226/build/motion.o"
+  },
+  {
+    "arguments": [
+      "/usr/bin/arm-none-eabi-gcc",
+      "-g",
+      "-O0",
+      "-ffunction-sections",
+      "-fdata-sections",
+      "-ffreestanding",
+      "-flto",
+      "-Wall",
+      "-mcpu=cortex-m3",
+      "-I",
+      "include",
+      "-c",
+      "-o",
+      "build/drive.o",
+      "src/drive.c"
+    ],
+    "directory": "/home/stwifeyem/Dokumente/SS20226",
+    "file": "/home/stwifeyem/Dokumente/SS20226/src/drive.c",
+    "output": "/home/stwifeyem/Dokumente/SS20226/build/drive.o"
+  },
+  {
+    "arguments": [
+      "/usr/bin/arm-none-eabi-gcc",
+      "-g",
+      "-O0",
+      "-ffunction-sections",
+      "-fdata-sections",
+      "-ffreestanding",
+      "-flto",
+      "-Wall",
+      "-mcpu=cortex-m3",
+      "-I",
+      "include",
+      "-c",
+      "-o",
+      "build/start.o",
+      "src/start.c"
+    ],
+    "directory": "/home/stwifeyem/Dokumente/SS20226",
+    "file": "/home/stwifeyem/Dokumente/SS20226/src/start.c",
+    "output": "/home/stwifeyem/Dokumente/SS20226/build/start.o"
+  },
+  {
+    "arguments": [
+      "/usr/bin/arm-none-eabi-gcc",
+      "-g",
+      "-O0",
+      "-ffunction-sections",
+      "-fdata-sections",
+      "-ffreestanding",
+      "-flto",
+      "-Wall",
+      "-mcpu=cortex-m3",
+      "-I",
+      "include",
+      "-c",
+      "-o",
+      "build/exception.o",
+      "src/exception.c"
+    ],
+    "directory": "/home/stwifeyem/Dokumente/SS20226",
+    "file": "/home/stwifeyem/Dokumente/SS20226/src/exception.c",
+    "output": "/home/stwifeyem/Dokumente/SS20226/build/exception.o"
+  },
+  {
+    "arguments": [
+      "/usr/bin/arm-none-eabi-gcc",
+      "-g",
+      "-O0",
+      "-ffunction-sections",
+      "-fdata-sections",
+      "-ffreestanding",
+      "-flto",
+      "-Wall",
+      "-mcpu=cortex-m3",
+      "-I",
+      "include",
+      "-c",
+      "-o",
+      "build/memory.o",
+      "src/memory.c"
+    ],
+    "directory": "/home/stwifeyem/Dokumente/SS20226",
+    "file": "/home/stwifeyem/Dokumente/SS20226/src/memory.c",
+    "output": "/home/stwifeyem/Dokumente/SS20226/build/memory.o"
+  },
+  {
+    "arguments": [
+      "/usr/bin/arm-none-eabi-gcc",
+      "-g",
+      "-O0",
+      "-ffunction-sections",
+      "-fdata-sections",
+      "-ffreestanding",
+      "-flto",
+      "-Wall",
+      "-mcpu=cortex-m3",
+      "-I",
+      "include",
+      "-c",
+      "-o",
+      "build/snprintf.o",
+      "src/snprintf.c"
+    ],
+    "directory": "/home/stwifeyem/Dokumente/SS20226",
+    "file": "/home/stwifeyem/Dokumente/SS20226/src/snprintf.c",
+    "output": "/home/stwifeyem/Dokumente/SS20226/build/snprintf.o"
   },
   {
     "arguments": [
@@ -127,9 +237,9 @@
       "build/serial.o",
       "src/serial.c"
     ],
-    "directory": "~/labor/SS2026",
-    "file": "~/labor/SS2026/src/serial.c",
-    "output": "~/labor/SS2026/build/serial.o"
+    "directory": "/home/stwifeyem/Dokumente/SS20226",
+    "file": "/home/stwifeyem/Dokumente/SS20226/src/serial.c",
+    "output": "/home/stwifeyem/Dokumente/SS20226/build/serial.o"
   },
   {
     "arguments": [
@@ -149,8 +259,52 @@
       "build/state.o",
       "src/state.c"
     ],
-    "directory": "~/labor/SS2026",
-    "file": "~/labor/SS2026/src/state.c",
-    "output": "~/labor/SS2026/build/state.o"
+    "directory": "/home/stwifeyem/Dokumente/SS20226",
+    "file": "/home/stwifeyem/Dokumente/SS20226/src/state.c",
+    "output": "/home/stwifeyem/Dokumente/SS20226/build/state.o"
+  },
+  {
+    "arguments": [
+      "/usr/bin/arm-none-eabi-gcc",
+      "-g",
+      "-O0",
+      "-ffunction-sections",
+      "-fdata-sections",
+      "-ffreestanding",
+      "-flto",
+      "-Wall",
+      "-mcpu=cortex-m3",
+      "-I",
+      "include",
+      "-c",
+      "-o",
+      "build/menu.o",
+      "src/menu.c"
+    ],
+    "directory": "/home/stwifeyem/Dokumente/SS20226",
+    "file": "/home/stwifeyem/Dokumente/SS20226/src/menu.c",
+    "output": "/home/stwifeyem/Dokumente/SS20226/build/menu.o"
+  },
+  {
+    "arguments": [
+      "/usr/bin/arm-none-eabi-gcc",
+      "-g",
+      "-O0",
+      "-ffunction-sections",
+      "-fdata-sections",
+      "-ffreestanding",
+      "-flto",
+      "-Wall",
+      "-mcpu=cortex-m3",
+      "-I",
+      "include",
+      "-c",
+      "-o",
+      "build/clock.o",
+      "src/clock.c"
+    ],
+    "directory": "/home/stwifeyem/Dokumente/SS20226",
+    "file": "/home/stwifeyem/Dokumente/SS20226/src/clock.c",
+    "output": "/home/stwifeyem/Dokumente/SS20226/build/clock.o"
   }
 ]
